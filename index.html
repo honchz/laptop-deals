@@ -54,7 +54,7 @@
   tbody tr.rv-worth_a_look { background: var(--look-row); }
   tbody tr.rv-skip td:not(.name):not(.g1):not(.g2):not(.b1) { color: #8a9099; }
   tbody tr.na { opacity: .55; }
-  tbody tr.gone td { text-decoration: line-through; color: #9ca3af; }
+  tbody tr.gone td.name a { text-decoration: line-through; color: #9ca3af; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.name { white-space: normal; min-width: 250px; max-width: 330px; }
   td.name .brand { font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .4px; }
@@ -66,6 +66,8 @@
   .v-skip { background: #f3f4f6; color: #9ca3af; } .v-pending, .v-over_cap { background: #fff; color: #9ca3af; border: 1px dashed #d1d5db; }
   .p-great_deal { background: var(--good-bg); color: var(--good); } .p-fair { background: #eef2ff; color: #3730a3; } .p-overpriced { background: var(--bad-bg); color: var(--bad); }
   .new { background: var(--acc); color: #fff; margin-left: 4px; }
+  .st-ok { background: var(--good-bg); color: var(--good); } .st-na { background: #f3f4f6; color: #6b7280; }
+  .st-gone { background: var(--bad-bg); color: var(--bad); }
 
   /* value cells: green = better than the gram Book, red = worse */
   .g1 { background: var(--good-bg); color: var(--good); font-weight: 650; }
@@ -113,8 +115,8 @@
   <label><input type="checkbox" id="tio"> 2-in-1</label>
   <label><input type="checkbox" id="upg"> RAM upgradeable</label>
   <label><input type="checkbox" id="drop"> price dropped</label>
-  <label><input type="checkbox" id="avail" checked> buyable near me</label>
-  <label><input type="checkbox" id="gone"> show gone</label>
+  <label><input type="checkbox" id="avail"> buyable near me only</label>
+  <label><input type="checkbox" id="gone" checked> show gone</label>
   <button id="reset">Reset</button>
   <span class="count" id="count"></span>
 </div>
@@ -124,6 +126,7 @@
   <span><span class="sw" style="background:var(--bad-bg)"></span>worse</span>
   <span><span class="cond-na">$000</span> condition not available</span>
   <span><b style="color:var(--good)">$000</b> cheapest available</span>
+  <span><span class="chip st-gone">gone</span> = no longer listed (sold/removed)</span>
   <span>battery = maker's claim · switch cost = price + 6% tax − $413.39 refund · click a row for Gemini's notes</span>
 </div>
 
@@ -136,7 +139,7 @@ const D = window.DATA || { rows: [], generated: "" };
 const BASE = { ram: 16, weight: 3.96, hz: 60, battery: 26 };
 // key, header, type ("num" right-aligns), sticky?
 const COLS = [
-  ["title", "Laptop", "", true], ["verdict", "Verdict"], ["price_verdict", "Price"], ["headline", "Gemini says"],
+  ["title", "Laptop", "", true], ["status", "Status"], ["verdict", "Verdict"], ["price_verdict", "Price"], ["headline", "Gemini says"],
   ["price", "Open-box", "num"], ["switch_cost", "Switch cost", "num"], ["discount", "Disc.", "num"], ["change", "Δ", "num"],
   ["new_price", "New", "num"], ["cond_excellent", "Excellent", "num"], ["cond_good", "Good", "num"], ["cond_fair", "Fair", "num"],
   ["ram_gb", "RAM", "num"], ["upgradeable", "Upgr."], ["chip", "Chip"], ["cpu", "CPU"],
@@ -203,6 +206,12 @@ function cell(r, k, sticky) {
       td.append(a);
       if (r.is_new) td.append(el("span", "chip new", "NEW"));
       break;
+    }
+    case "status": {
+      const s = r.gone ? ["gone", "st-gone", "no longer listed by Best Buy (sold or removed) in the last 24h"]
+        : r.obtainable ? ["buyable", "st-ok", "can be picked up or shipped to you now"]
+        : ["unavailable", "st-na", "listed, but no pickup or shipping available near you right now"];
+      const c = el("span", "chip " + s[1], s[0]); c.title = s[2]; td.append(c); break;
     }
     case "verdict": td.append(el("span", "chip " + ({ worth_a_look: "v-look" }[v] || "v-" + v), VLABEL[v] || v)); break;
     case "price_verdict": if (v) td.append(el("span", "chip p-" + v, PLABEL[v] || v)); break;
@@ -292,6 +301,7 @@ function render() {
     let x = a[sortKey], y = b[sortKey];
     if (sortKey === "verdict") { x = VORD[x] ?? 9; y = VORD[y] ?? 9; if (x === y) return (PORD[a.price_verdict] ?? 9) - (PORD[b.price_verdict] ?? 9) || (a.price || 0) - (b.price || 0); }
     if (sortKey === "price_verdict") { x = PORD[x] ?? 9; y = PORD[y] ?? 9; }
+    if (sortKey === "status") { const o = q => q.gone ? 2 : q.obtainable ? 0 : 1; x = o(a); y = o(b); }
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
     return asc ? c : -c;
@@ -312,7 +322,7 @@ $("meta").textContent = "Updated " + (D.generated || "?") + " · checked hourly 
 for (const t of ["Ryzen AI 7 445", "16 GB soldered", "3.96 lb", "26 h (claim)", "60 Hz", "1920×1200", "paid $390 · refund $413"]) $("base").append(el("span", "", t));
 document.querySelectorAll(".filters input, .filters select").forEach(e => e.addEventListener("input", render));
 $("reset").addEventListener("click", () => {
-  document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "avail"; else i.value = ""; });
+  document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "gone"; else i.value = ""; });
   document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); newOnly = false; sortKey = "verdict"; asc = true; render();
 });
 render();
