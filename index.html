@@ -28,6 +28,9 @@
   .tile .n { font-size: 22px; font-weight: 700; line-height: 1.1; }
   .tile .l { font-size: 12px; color: var(--mut); }
   .tile.look { border-color: #f0c400; background: var(--look-row); }
+  .tile .g { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: #9ca3af; margin-bottom: 2px; }
+  .tile.active { border: 2px solid var(--acc); box-shadow: 0 0 0 3px rgba(31,79,209,.12); padding: 9px 11px; }
+  .tile.active .l { color: var(--acc); font-weight: 600; }
 
   .filters { margin: 10px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
              display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; position: sticky; top: 0; z-index: 5; }
@@ -229,23 +232,33 @@ function passes(r) {
     (r.price || 0) >= pmin && (r.price || 0) <= pmax && (!dmin || (r.discount || 0) >= dmin) &&
     (!ram || (r.ram_gb || 0) >= ram) && (wmax === Infinity || (r.weight_lb && r.weight_lb <= wmax)) &&
     (!hz || (r.refresh_hz || 0) >= hz) && (!$("tio").checked || r.two_in_one) && (!$("upg").checked || r.upgradeable) &&
-    (!$("drop").checked || (r.change || 0) < 0) && (!$("avail").checked || r.obtainable) && ($("gone").checked || !r.gone);
+    (!$("drop").checked || (r.change || 0) < 0) && (!$("avail").checked || r.obtainable) && ($("gone").checked || !r.gone) &&
+    (!newOnly || r.is_new);
 }
 
+// Summary tiles are on/off shortcuts for filters: click to turn on, click again to turn off.
+let newOnly = false;
 function tiles() {
   const live = D.rows.filter(r => !r.gone && r.obtainable);
+  const vSel = (val) => ({ on: () => $("verdict").value === val, toggle: () => { $("verdict").value = $("verdict").value === val ? "" : val; } });
   const T = [
-    ["look", "worth a look", live.filter(r => r.verdict === "worth_a_look").length, () => { $("verdict").value = "worth_a_look"; }],
-    ["", "maybe", live.filter(r => r.verdict === "maybe").length, () => { $("verdict").value = "maybe+"; }],
-    ["", "great price", live.filter(r => r.price_verdict === "great_deal").length, () => { $("pv").value = "great_deal"; }],
-    ["", "new in 24h", live.filter(r => r.is_new).length, () => { sortKey = "first_seen"; asc = false; }],
-    ["", "price drops", live.filter(r => (r.change || 0) < 0).length, () => { $("drop").checked = true; }],
-    ["", "buyable near me", live.length, () => { $("verdict").value = ""; $("pv").value = ""; }],
+    ["look", "Gemini on the laptop", "worth a look", live.filter(r => r.verdict === "worth_a_look").length, vSel("worth_a_look")],
+    ["", "Gemini on the laptop", "maybe or better", live.filter(r => VORD[r.verdict] <= 1).length, vSel("maybe+")],
+    ["", "Gemini on the price", "great price", live.filter(r => r.price_verdict === "great_deal").length,
+      { on: () => $("pv").value === "great_deal", toggle: () => { $("pv").value = $("pv").value === "great_deal" ? "" : "great_deal"; } }],
+    ["", "changes", "new in 24h", live.filter(r => r.is_new).length, { on: () => newOnly, toggle: () => { newOnly = !newOnly; } }],
+    ["", "changes", "price drops", live.filter(r => (r.change || 0) < 0).length,
+      { on: () => $("drop").checked, toggle: () => { $("drop").checked = !$("drop").checked; } }],
   ];
+  const anyOn = T.some(t => t[4].on());
+  T.push(["", "show", "all buyable", live.length, { on: () => !anyOn, toggle: () => {
+    $("verdict").value = ""; $("pv").value = ""; $("drop").checked = false; newOnly = false; } }]);
   const box = $("tiles"); box.textContent = "";
-  for (const [cls, label, n, act] of T) {
-    const t = el("div", "tile " + cls); t.append(el("div", "n", String(n)), el("div", "l", label));
-    t.addEventListener("click", () => { act(); render(); }); box.append(t);
+  for (const [cls, group, label, n, f] of T) {
+    const t = el("div", "tile " + cls + (f.on() ? " active" : ""));
+    t.title = f.on() ? "click again to turn this filter off" : "click to show only these";
+    t.append(el("div", "g", group), el("div", "n", String(n)), el("div", "l", label));
+    t.addEventListener("click", () => { f.toggle(); render(); }); box.append(t);
   }
 }
 
@@ -300,7 +313,7 @@ for (const t of ["Ryzen AI 7 445", "16 GB soldered", "3.96 lb", "26 h (claim)", 
 document.querySelectorAll(".filters input, .filters select").forEach(e => e.addEventListener("input", render));
 $("reset").addEventListener("click", () => {
   document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "avail"; else i.value = ""; });
-  document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); sortKey = "verdict"; asc = true; render();
+  document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); newOnly = false; sortKey = "verdict"; asc = true; render();
 });
 render();
 </script>
