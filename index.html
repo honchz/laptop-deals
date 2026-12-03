@@ -50,7 +50,7 @@
 <div class="filters">
   <label>Search <input type="search" id="q" placeholder="model, CPU…"></label>
   <label>Verdict <select id="verdict"><option value="">any</option><option value="worth_a_look">worth a look</option><option value="maybe+">maybe or better</option><option value="pending">not reviewed yet</option></select></label>
-  <label>Open-box $ <input type="number" id="pmin" placeholder="min"> – <input type="number" id="pmax" placeholder="max"></label>
+  <label>Open-box $ <input type="number" id="pmin" placeholder="min"> – <input type="number" id="pmax" placeholder="max" value="1000"></label>
   <label>Discount ≥ <input type="number" id="dmin" placeholder="%"></label>
   <label>RAM ≥ <select id="ram"><option value="0">any</option><option>16</option><option>24</option><option>32</option></select></label>
   <label>Weight ≤ <input type="number" id="wmax" step="0.1" placeholder="lb"></label>
@@ -154,7 +154,7 @@ function render() {
 
 $("meta").textContent = "Updated " + D.generated + " · " + (D.baseline || "") + " · * battery = manufacturer claim · click a row for Gemini's full comment";
 document.querySelectorAll(".filters input, .filters select").forEach(e => e.addEventListener("input", render));
-$("reset").addEventListener("click", () => { document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "avail"; else i.value = ""; }); document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); render(); });
+$("reset").addEventListener("click", () => { document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "avail"; else i.value = i.id === "pmax" ? "1000" : ""; }); document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); render(); });
 render();
 </script>
 </body>
