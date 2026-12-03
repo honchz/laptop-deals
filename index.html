@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Open-box laptop deals</title>
+<link rel="icon" href="data:,">
 <style>
   :root { --b:#e3e3e3; --mut:#6b6b6b; --acc:#0046be; }
   * { box-sizing: border-box; }
@@ -63,7 +64,7 @@
   <span class="count" id="count"></span>
 </div>
 <div class="wrap"><table id="t"><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
-<script src="data.js"></script>
+<script>document.write('<script src="data.js?v=' + Date.now() + '"></script>');</script>
 <script>
 "use strict";
 const D = window.DATA || { rows: [], generated: "" };
