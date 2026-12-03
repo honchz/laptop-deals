@@ -233,14 +233,14 @@ function passes(r) {
 }
 
 function tiles() {
-  const live = D.rows.filter(r => !r.gone && r.obtainable && (r.price || 0) <= 1000);
+  const live = D.rows.filter(r => !r.gone && r.obtainable);
   const T = [
     ["look", "worth a look", live.filter(r => r.verdict === "worth_a_look").length, () => { $("verdict").value = "worth_a_look"; }],
     ["", "maybe", live.filter(r => r.verdict === "maybe").length, () => { $("verdict").value = "maybe+"; }],
     ["", "great price", live.filter(r => r.price_verdict === "great_deal").length, () => { $("pv").value = "great_deal"; }],
     ["", "new in 24h", live.filter(r => r.is_new).length, () => { sortKey = "first_seen"; asc = false; }],
     ["", "price drops", live.filter(r => (r.change || 0) < 0).length, () => { $("drop").checked = true; }],
-    ["", "buyable ≤ $1,000", live.length, () => { $("verdict").value = ""; $("pv").value = ""; }],
+    ["", "buyable near me", live.length, () => { $("verdict").value = ""; $("pv").value = ""; }],
   ];
   const box = $("tiles"); box.textContent = "";
   for (const [cls, label, n, act] of T) {
