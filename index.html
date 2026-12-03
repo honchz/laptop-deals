@@ -48,7 +48,8 @@
   th.sticky { z-index: 3; background: #f9fafb; }
   tbody tr.row { background: #fff; cursor: pointer; }
   tbody tr.row:hover { background: #f8faff; }
-  tbody tr.v-worth_a_look { background: var(--look-row); }
+  tbody tr.rv-worth_a_look { background: var(--look-row); }
+  tbody tr.rv-skip td:not(.name):not(.g1):not(.g2):not(.b1) { color: #8a9099; }
   tbody tr.na { opacity: .55; }
   tbody tr.gone td { text-decoration: line-through; color: #9ca3af; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -284,7 +285,7 @@ function render() {
   });
   const body = $("body"); body.textContent = "";
   for (const r of rows) {
-    const tr = el("tr", "row v-" + r.verdict + (r.obtainable ? "" : " na") + (r.gone ? " gone" : ""));
+    const tr = el("tr", "row rv-" + r.verdict + (r.obtainable ? "" : " na") + (r.gone ? " gone" : ""));
     COLS.forEach(([k, , , sticky]) => tr.append(cell(r, k, sticky)));
     tr.addEventListener("click", () => { open.has(r.sku) ? open.delete(r.sku) : open.add(r.sku); render(); });
     body.append(tr);
