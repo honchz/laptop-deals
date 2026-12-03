@@ -39,6 +39,7 @@
   .down { color: #0a7a25; font-weight: 600; } .up { color: #b00; }
   .pro { color: #0a6b1f; } .con { color: #a11; }
   .new { background: var(--acc); color: #fff; }
+  .p-great_deal { background: #d7f5dd; color: #0a6b1f; } .p-fair { background: #eef2ff; color: #334; } .p-overpriced { background: #fde2e2; color: #a11; }
   .yes { color: #0a6b1f; font-weight: 600; }
 </style>
 </head>
@@ -69,13 +70,15 @@
 "use strict";
 const D = window.DATA || { rows: [], generated: "" };
 const COLS = [
-  ["verdict", "Verdict"], ["headline", "Gemini says"], ["price", "Open-box $", "num"], ["new_price", "New $", "num"],
+  ["verdict", "Verdict"], ["headline", "Gemini says"], ["price_verdict", "Price opinion"], ["price", "Open-box $", "num"],
+  ["switch_cost", "Switch cost*", "num"], ["new_price", "New $", "num"],
   ["discount", "Disc. %", "num"], ["change", "Δ price", "num"], ["condition", "Cond."], ["title", "Laptop"],
   ["cpu", "CPU"], ["chip", "Chip class"], ["ram_gb", "RAM", "num"], ["upgradeable", "RAM upgr."],
   ["screen_in", "Screen \"", "num"], ["resolution", "Resolution"], ["refresh_hz", "Hz", "num"], ["display_type", "Panel"],
   ["weight_lb", "Weight lb", "num"], ["battery_h", "Battery h*", "num"], ["two_in_one", "2-in-1"], ["gpu", "Graphics"],
   ["availability", "Availability"], ["first_seen", "First seen"],
 ];
+const PORD = { great_deal: 0, fair: 1, overpriced: 2 };
 const VORD = { worth_a_look: 0, maybe: 1, pending: 2, skip: 3, over_cap: 4 };
 let sortKey = "verdict", asc = true, open = new Set();
 const $ = id => document.getElementById(id);
@@ -94,6 +97,8 @@ function cell(r, k) {
     a.addEventListener("click", e => e.stopPropagation()); td.append(a);
   } else if (k === "headline") { td.className = "hl"; td.textContent = v || "";
   } else if (k === "price" || k === "new_price") { td.textContent = money(v);
+  } else if (k === "switch_cost") { td.textContent = v == null ? "" : (v < 0 ? "−" + money(-v) : "+" + money(v));
+  } else if (k === "price_verdict") { if (v) td.append(el("span", "badge p-" + v, { great_deal: "great deal", fair: "fair", overpriced: "overpriced" }[v] || v));
   } else if (k === "discount") { td.textContent = v == null ? "" : v + "%";
   } else if (k === "change") { if (v) { td.append(el("span", v < 0 ? "down" : "up", (v < 0 ? "▼ " : "▲ ") + money(Math.abs(v)))); }
   } else if (k === "two_in_one" || k === "upgradeable") { td.append(v ? el("span", "yes", "yes") : (v === false ? "no" : ""));
@@ -141,7 +146,8 @@ function render() {
     body.append(tr);
     if (open.has(r.sku)) {
       const d = el("tr", "detail"), td = el("td"); td.colSpan = COLS.length;
-      if (r.comment) td.append(el("div", "", "Gemini: " + r.comment));
+      if (r.comment) td.append(el("div", "", "Gemini on the laptop: " + r.comment));
+      if (r.price_comment) td.append(el("div", "", "Gemini on the price: " + r.price_comment));
       if (r.pros && r.pros.length) td.append(el("div", "pro", "+ " + r.pros.join("; ")));
       if (r.cons && r.cons.length) td.append(el("div", "con", "− " + r.cons.join("; ")));
       if (r.condition_prices) td.append(el("div", "", "Conditions: " + r.condition_prices));
@@ -161,7 +167,7 @@ function render() {
   $("count").textContent = rows.length + " of " + D.rows.length + " laptops";
 }
 
-$("meta").textContent = "Updated " + D.generated + " · " + (D.baseline || "") + " · * battery = manufacturer claim · click a row for Gemini's full comment";
+$("meta").textContent = "Updated " + D.generated + " · " + (D.baseline || "") + " · * battery = manufacturer claim · * switch cost = open-box price + 6% tax − $413.39 refund for your gram Book · click a row for Gemini's full comments";
 document.querySelectorAll(".filters input, .filters select").forEach(e => e.addEventListener("input", render));
 $("reset").addEventListener("click", () => { document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "avail"; else i.value = i.id === "pmax" ? "1000" : ""; }); document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); render(); });
 render();
