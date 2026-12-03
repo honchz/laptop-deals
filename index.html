@@ -145,6 +145,15 @@ function render() {
       if (r.pros && r.pros.length) td.append(el("div", "pro", "+ " + r.pros.join("; ")));
       if (r.cons && r.cons.length) td.append(el("div", "con", "− " + r.cons.join("; ")));
       if (r.condition_prices) td.append(el("div", "", "Conditions: " + r.condition_prices));
+      if (r.sources && r.sources.length) {
+        const s = el("div", "", r.web_checked ? "Reviews Gemini checked: " : "Sources: ");
+        r.sources.forEach((x, i) => {
+          if (!/^https:\/\//.test(x.url)) return;
+          const a = el("a", "", x.title || ("source " + (i + 1))); a.href = x.url; a.target = "_blank"; a.rel = "noopener";
+          if (i) s.append(" · "); s.append(a);
+        });
+        td.append(s);
+      } else if (r.headline && !r.web_checked) td.append(el("div", "", "(reviewed without web search; will be re-checked)"));
       td.append(el("div", "", "Searches: " + (r.searches || []).join(", ") + " · SKU " + r.sku + (r.prev_price ? " · was " + money(r.prev_price) : "")));
       d.append(td); body.append(d);
     }
