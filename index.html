@@ -209,8 +209,11 @@ const narrow = () => matchMedia("(max-width: 899px)").matches;
 function shortName(r) {
   const parts = (r.title || "").split(" - ");
   let m = (parts.length > 1 ? parts[1] : parts[0]).replace(/^Copilot\+ PC\s*/i, "");
-  m = m.split(/\s(?=\d{1,2}(?:\.\d)?\s?(?:["”″]|-?inch|in\b))|\s(?:Laptop|Touch|Copilot|2-in-1|OLED|AI PC)\b|\s[-–]\s|,/i)[0].trim();
-  return (m || r.title || "").slice(0, 40);
+  m = m.split(/\s(?=\d{1,2}(?:\.\d)?\s?(?:["”″]|-?inch|in\b))|\s(?:Laptop|Touch|Copilot|2-in-1|OLED|AI PC)\b|\s[-–]\s?(?=\d)|\s[-–]\s|,/i)[0].trim();
+  m = (m || r.title || "").slice(0, 40);
+  // same model names come in several sizes: add the size unless the name already says it (S16, 16 AI)
+  if (r.screen_in && !new RegExp("\\b\\D?" + Math.floor(r.screen_in) + "\\b|\\D" + Math.floor(r.screen_in) + "\\b").test(m)) m += " " + r.screen_in + '"';
+  return m;
 }
 
 // colour rules: how a value compares with the gram Book / with what the user cares about
@@ -448,7 +451,7 @@ $("reset").addEventListener("click", () => {
   document.querySelectorAll(".fbody input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "gone"; else i.value = ""; });
   document.querySelectorAll(".fbody select").forEach(s => s.selectedIndex = 0); newOnly = false; setSort("verdict", false); render();
 });
-if (narrow()) $("fbox").open = false;   // phone: filters folded away until tapped
+if (narrow() || innerHeight < 900) $("fbox").open = false;   // phone / short screen: filters folded until tapped
 let wasNarrow = narrow();
 addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); render(); } });
 render();
