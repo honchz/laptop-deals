@@ -8,89 +8,125 @@
 <link rel="icon" href="data:,">
 <style>
   :root {
-    --bg: #f5f6f8; --card: #fff; --line: #e6e8ec; --ink: #1c1f24; --mut: #6b7280; --acc: #1f4fd1;
-    --good: #0f7a35; --good-bg: #e3f6e9; --good2-bg: #f1faf3; --bad: #b42318; --bad-bg: #fdecea; --warn-bg: #fff6e0;
-    --look: #ffd84d; --look-row: #fffbea;
+    --bg: #f3f4f7; --card: #fff; --line: #e4e7ec; --ink: #1c1f24; --mut: #667085; --acc: #1f4fd1;
+    --good: #0b6b2e; --good-bg: #cdf0d8; --good2-bg: #e8f7ed; --bad: #a3170c; --bad-bg: #fbd9d5; --warn: #7a4b00; --warn-bg: #ffecbf;
+    --look: #ffd23f; --look-row: #fff8db;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); }
   a { color: var(--acc); text-decoration: none; } a:hover { text-decoration: underline; }
 
-  header { background: linear-gradient(135deg, #12204a, #1f4fd1); color: #fff; padding: 18px 20px 16px; }
-  header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
-  .sub { opacity: .85; font-size: 12.5px; margin-top: 4px; }
-  .base { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .base span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+  header { background: linear-gradient(135deg, #12204a, #1f4fd1); color: #fff; padding: 12px 18px 12px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 650; }
+  .sub { opacity: .85; font-size: 12px; margin-top: 2px; }
+  .base { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .base span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 1px 9px; font-size: 11.5px; }
 
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; padding: 14px 20px 4px; }
-  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: box-shadow .15s; }
-  .tile:hover { box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-  .tile .n { font-size: 22px; font-weight: 700; line-height: 1.1; }
+  .tiles { display: flex; gap: 8px; padding: 10px 18px 2px; overflow-x: auto; scrollbar-width: none; }
+  .tiles::-webkit-scrollbar { display: none; }
+  .tile { flex: 1 0 118px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+  .tile .g { font-size: 10px; text-transform: uppercase; letter-spacing: .4px; color: #98a2b3; }
+  .tile .n { font-size: 20px; font-weight: 700; line-height: 1.15; }
   .tile .l { font-size: 12px; color: var(--mut); }
-  .tile.look { border-color: #f0c400; background: var(--look-row); }
-  .tile .g { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: #9ca3af; margin-bottom: 2px; }
-  .tile.active { border: 2px solid var(--acc); box-shadow: 0 0 0 3px rgba(31,79,209,.12); padding: 9px 11px; }
+  .tile.look { border-color: #e8b900; background: var(--look-row); }
+  .tile.active { border: 2px solid var(--acc); padding: 6px 9px; box-shadow: 0 0 0 3px rgba(31,79,209,.12); }
   .tile.active .l { color: var(--acc); font-weight: 600; }
 
-  .filters { margin: 10px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
-             display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; position: sticky; top: 0; z-index: 5; }
-  .filters label { font-size: 12.5px; color: #374151; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .filters input, .filters select, .filters button { font: inherit; font-size: 12.5px; padding: 4px 7px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; }
-  .filters input[type=number] { width: 74px; } .filters input[type=search] { width: 190px; }
-  .filters button { cursor: pointer; background: #f3f4f6; }
-  .count { margin-left: auto; font-size: 12.5px; color: var(--mut); }
+  details.filters { margin: 8px 18px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  details.filters summary { list-style: none; cursor: pointer; padding: 8px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+  details.filters summary::-webkit-details-marker { display: none; }
+  .ftoggle { font-weight: 600; color: var(--acc); }
+  details[open] .ftoggle::after { content: " ▴"; } details:not([open]) .ftoggle::after { content: " ▾"; }
+  .count { margin-left: auto; color: var(--mut); font-size: 12.5px; }
+  .fbody { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 2px 12px 10px; }
+  .fbody label { font-size: 12.5px; color: #344054; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .fbody input, .fbody select, .fbody button, summary select { font: inherit; font-size: 12.5px; padding: 4px 7px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; }
+  .fbody input[type=number] { width: 70px; } .fbody input[type=search] { width: 180px; }
+  .fbody button { cursor: pointer; background: #f2f4f7; }
 
-  .wrap { margin: 0 20px 40px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: auto; max-height: calc(100vh - 120px); }
+  .legend { margin: 6px 18px; font-size: 12px; color: var(--mut); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+
+  /* ---------- table (computer) ---------- */
+  .wrap { margin: 0 18px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
   table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
-  th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
-  th { position: sticky; top: 0; background: #f9fafb; font-size: 11.5px; font-weight: 600; color: #4b5563; text-transform: uppercase; letter-spacing: .3px;
+  th, td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
+  th { position: sticky; top: 0; background: #f9fafb; font-size: 11px; font-weight: 600; color: #475467; text-transform: uppercase; letter-spacing: .3px;
        cursor: pointer; user-select: none; z-index: 2; }
-  th.grp { text-align: center; }
   th.sorted::after { content: " ▾"; } th.sorted.asc::after { content: " ▴"; }
-  td.sticky, th.sticky { position: sticky; left: 0; background: inherit; z-index: 1; box-shadow: 1px 0 0 var(--line); }
-  th.sticky { z-index: 3; background: #f9fafb; }
-  tbody tr.row { background: #fff; cursor: pointer; }
-  tbody tr.row:hover { background: #f8faff; }
-  tbody tr.rv-worth_a_look { background: var(--look-row); }
-  tbody tr.rv-skip td:not(.name):not(.g1):not(.g2):not(.b1) { color: #8a9099; }
-  tbody tr.na { opacity: .55; }
-  tbody tr.gone td.name a { text-decoration: line-through; color: #9ca3af; }
+  td.sticky, th.sticky { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--line); }
+  th.sticky { z-index: 3; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row td { background: #fff; } tbody tr.row:hover td { background: #f5f8ff; }
+  tbody tr.rv-worth_a_look td { background: var(--look-row); }
+  tbody tr.rv-skip td:not(.name):not(.g1):not(.g2):not(.b1):not(.w1) { color: #98a2b3; }
+  tbody tr.na td { opacity: .6; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.name { white-space: normal; min-width: 250px; max-width: 330px; }
-  td.name .brand { font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .4px; }
-  td.name a { font-weight: 550; }
-  td.hl { white-space: normal; min-width: 220px; max-width: 300px; font-size: 13px; color: #374151; }
+  td.name { width: 190px; min-width: 190px; max-width: 190px; white-space: normal; line-height: 1.25; }
+  td.name .brand { font-size: 10.5px; color: var(--mut); text-transform: uppercase; letter-spacing: .4px; }
+  td.name a { font-weight: 600; }
+  tr.gone td.name a { text-decoration: line-through; color: #98a2b3; }
+  td.hl { white-space: normal; min-width: 220px; max-width: 290px; font-size: 12.5px; color: #344054; }
+  tr.detail td { white-space: normal; background: #fbfcfe; padding: 12px 16px 14px; }
 
-  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-  .v-look { background: var(--look); color: #3a2c00; } .v-maybe { background: #e8eefc; color: #23408e; }
-  .v-skip { background: #f3f4f6; color: #9ca3af; } .v-pending, .v-over_cap { background: #fff; color: #9ca3af; border: 1px dashed #d1d5db; }
-  .p-great_deal { background: var(--good-bg); color: var(--good); } .p-fair { background: #eef2ff; color: #3730a3; } .p-overpriced { background: var(--bad-bg); color: var(--bad); }
+  /* ---------- cards (phone) ---------- */
+  #cards { display: none; padding: 4px 10px 30px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 9px; }
+  .card.rv-worth_a_look { border: 2px solid #e8b900; background: var(--look-row); }
+  .card.na { opacity: .7; } .card.gone { opacity: .5; }
+  .c-top { display: flex; gap: 8px; align-items: flex-start; }
+  .c-name { flex: 1; min-width: 0; }
+  .c-name .brand { font-size: 10.5px; color: var(--mut); text-transform: uppercase; letter-spacing: .4px; }
+  .c-name a { font-weight: 650; font-size: 15px; }
+  .card.gone .c-name a { text-decoration: line-through; }
+  .c-price { text-align: right; white-space: nowrap; }
+  .c-price .big { font-size: 19px; font-weight: 750; line-height: 1.1; }
+  .c-price .small { font-size: 11.5px; color: var(--mut); }
+  .c-verdict { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }
+  .c-hl { font-size: 13px; color: #344054; margin-top: 5px; }
+  .c-specs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .spec { font-size: 12px; padding: 1px 7px; border-radius: 6px; background: #f2f4f7; color: #344054; }
+  .c-cond { font-size: 12px; margin-top: 6px; color: var(--mut); }
+  .c-cond span { margin-right: 8px; }
+  .c-more { font-size: 12px; color: var(--acc); margin-top: 6px; }
+  .c-detail { margin-top: 8px; }
+
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .v-look { background: var(--look); color: #3a2c00; } .v-maybe { background: #dfe7fb; color: #1f3a8a; }
+  .v-skip { background: #eef0f3; color: #98a2b3; } .v-pending, .v-over_cap { background: #fff; color: #98a2b3; border: 1px dashed #d0d5dd; }
+  .p-great_deal { background: var(--good-bg); color: var(--good); } .p-fair { background: #e6e9fb; color: #3730a3; } .p-overpriced { background: var(--bad-bg); color: var(--bad); }
   .new { background: var(--acc); color: #fff; margin-left: 4px; }
-  .st-ok { background: var(--good-bg); color: var(--good); } .st-na { background: #f3f4f6; color: #6b7280; }
-  .st-gone { background: var(--bad-bg); color: var(--bad); }
+  .st-ok { background: var(--good-bg); color: var(--good); } .st-na { background: #eef0f3; color: #667085; } .st-gone { background: var(--bad-bg); color: var(--bad); }
 
-  /* value cells: green = better than the gram Book, red = worse */
-  .g1 { background: var(--good-bg); color: var(--good); font-weight: 650; }
-  .g2 { background: var(--good2-bg); color: var(--good); }
-  .b1 { background: var(--bad-bg); color: var(--bad); }
-  .w1 { background: var(--warn-bg); color: #8a5a00; }
-  .dim { color: #b6bcc6; }
-  .cond-na { color: #b6bcc6; text-decoration: line-through; }
+  /* value colours: green = better than my gram Book, red = worse, amber = trade-off */
+  .g1 { background: var(--good-bg) !important; color: var(--good) !important; font-weight: 650; }
+  .g2 { background: var(--good2-bg) !important; color: var(--good) !important; }
+  .b1 { background: var(--bad-bg) !important; color: var(--bad) !important; }
+  .w1 { background: var(--warn-bg) !important; color: var(--warn) !important; }
+  .dim { color: #b0b7c3; }
+  .cond-na { color: #b0b7c3; text-decoration: line-through; }
   .cond-best { font-weight: 700; color: var(--good); }
   .down { color: var(--good); font-weight: 650; } .up { color: var(--bad); }
 
-  tr.detail td { white-space: normal; background: #fbfcfe; padding: 12px 16px 14px; }
-  .dgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 1100px; }
-  .dbox { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-  .dbox h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--mut); }
+  .dgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 1100px; }
+  .dbox { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 13px; }
+  .dbox h4 { margin: 0 0 5px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--mut); }
   .dbox ul { margin: 6px 0 0; padding-left: 18px; } .pro li { color: var(--good); } .con li { color: var(--bad); }
-  .src a { display: inline-block; margin: 3px 6px 0 0; font-size: 12px; background: #f3f4f6; border-radius: 6px; padding: 2px 7px; }
-  .meta2 { font-size: 12px; color: var(--mut); margin-top: 8px; }
-  .legend { margin: 0 20px 6px; font-size: 12px; color: var(--mut); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-  .legend span.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
-  @media (max-width: 760px) {
-    header, .tiles { padding-left: 12px; padding-right: 12px; } .filters, .wrap, .legend { margin-left: 8px; margin-right: 8px; }
-    .dgrid { grid-template-columns: 1fr; } td.name { min-width: 190px; } td.hl { min-width: 180px; }
+  .src a { display: inline-block; margin: 3px 6px 0 0; font-size: 12px; background: #f2f4f7; border-radius: 6px; padding: 2px 7px; }
+  .meta2 { font-size: 12px; color: var(--mut); margin-top: 7px; word-break: break-word; }
+
+  /* computer: one scroller only - the table fills the window, the page itself does not scroll */
+  @media (min-width: 900px) {
+    body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .wrap { flex: 1; min-height: 0; }
+  }
+  /* phone / narrow: cards instead of the table */
+  @media (max-width: 899px) {
+    header { padding: 10px 12px; } .tiles { padding: 8px 10px 2px; } details.filters, .legend { margin-left: 10px; margin-right: 10px; }
+    .wrap { display: none; } #cards { display: block; }
+    .dgrid { grid-template-columns: 1fr; }
+    .legend .wide { display: none; }
+    .fbody input[type=search] { width: 150px; }
   }
 </style>
 </head>
@@ -103,34 +139,43 @@
 
 <div class="tiles" id="tiles"></div>
 
-<div class="filters">
-  <label>Search <input type="search" id="q" placeholder="model, CPU…"></label>
-  <label>Verdict <select id="verdict"><option value="">any</option><option value="worth_a_look">worth a look</option><option value="maybe+">maybe or better</option><option value="pending">not reviewed yet</option></select></label>
-  <label>Price <select id="pv"><option value="">any</option><option value="great_deal">great deal</option><option value="fair+">fair or better</option></select></label>
-  <label>Open-box $ <input type="number" id="pmin" placeholder="min"> – <input type="number" id="pmax" placeholder="max"></label>
-  <label>Discount ≥ <input type="number" id="dmin" placeholder="%"></label>
-  <label>RAM ≥ <select id="ram"><option value="0">any</option><option>16</option><option>24</option><option>32</option></select></label>
-  <label>Weight ≤ <input type="number" id="wmax" step="0.1" placeholder="lb"></label>
-  <label>Refresh ≥ <select id="hz"><option value="0">any</option><option>90</option><option>120</option></select></label>
-  <label><input type="checkbox" id="tio"> 2-in-1</label>
-  <label><input type="checkbox" id="upg"> RAM upgradeable</label>
-  <label><input type="checkbox" id="drop"> price dropped</label>
-  <label><input type="checkbox" id="avail"> buyable near me only</label>
-  <label><input type="checkbox" id="gone" checked> show gone</label>
-  <button id="reset">Reset</button>
-  <span class="count" id="count"></span>
-</div>
+<details class="filters" id="fbox" open>
+  <summary><span class="ftoggle">Filters</span>
+    <label onclick="event.stopPropagation()">Sort <select id="sort">
+      <option value="verdict">best verdict</option><option value="price">open-box price ↑</option>
+      <option value="switch_cost">switch cost ↑</option><option value="discount">discount ↓</option>
+      <option value="ram_gb">RAM ↓</option><option value="refresh_hz">refresh ↓</option><option value="weight_lb">weight ↑</option>
+      <option value="battery_h">battery ↓</option><option value="first_seen">newest first</option>
+    </select></label>
+    <span class="count" id="count"></span></summary>
+  <div class="fbody">
+    <label>Search <input type="search" id="q" placeholder="model, CPU…"></label>
+    <label>Verdict <select id="verdict"><option value="">any</option><option value="worth_a_look">worth a look</option><option value="maybe+">maybe or better</option><option value="pending">not reviewed yet</option></select></label>
+    <label>Price <select id="pv"><option value="">any</option><option value="great_deal">great deal</option><option value="fair+">fair or better</option></select></label>
+    <label>Open-box $ <input type="number" id="pmin" placeholder="min"> – <input type="number" id="pmax" placeholder="max"></label>
+    <label>Discount ≥ <input type="number" id="dmin" placeholder="%"></label>
+    <label>RAM ≥ <select id="ram"><option value="0">any</option><option>16</option><option>24</option><option>32</option></select></label>
+    <label>Weight ≤ <input type="number" id="wmax" step="0.1" placeholder="lb"></label>
+    <label>Refresh ≥ <select id="hz"><option value="0">any</option><option>90</option><option>120</option></select></label>
+    <label><input type="checkbox" id="tio"> 2-in-1</label>
+    <label><input type="checkbox" id="upg"> RAM upgradeable</label>
+    <label><input type="checkbox" id="drop"> price dropped</label>
+    <label><input type="checkbox" id="avail"> buyable near me only</label>
+    <label><input type="checkbox" id="gone" checked> show gone</label>
+    <button id="reset">Reset</button>
+  </div>
+</details>
 
 <div class="legend">
-  <span><span class="sw" style="background:var(--good-bg)"></span>better than my gram Book</span>
+  <span><span class="sw" style="background:var(--good-bg)"></span>better than my gram</span>
   <span><span class="sw" style="background:var(--bad-bg)"></span>worse</span>
-  <span><span class="cond-na">$000</span> condition not available</span>
-  <span><b style="color:var(--good)">$000</b> cheapest available</span>
-  <span><span class="chip st-gone">gone</span> = no longer listed (sold/removed)</span>
-  <span>battery = maker's claim · switch cost = price + 6% tax − $413.39 refund · click a row for Gemini's notes</span>
+  <span><span class="sw" style="background:var(--warn-bg)"></span>trade-off</span>
+  <span><span class="cond-na">$000</span> condition unavailable</span>
+  <span class="wide">switch cost = price + 6% tax − $413 refund · click a row for Gemini's notes · scroll sideways: Shift + mouse wheel</span>
 </div>
 
-<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div class="wrap" id="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div id="cards"></div>
 
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
@@ -149,14 +194,24 @@ const COLS = [
 ];
 const VORD = { worth_a_look: 0, maybe: 1, pending: 2, skip: 3, over_cap: 4 };
 const PORD = { great_deal: 0, fair: 1, overpriced: 2 };
-const VLABEL = { worth_a_look: "worth a look", maybe: "maybe", skip: "skip", pending: "pending", over_cap: "over cap" };
-const PLABEL = { great_deal: "great deal", fair: "fair", overpriced: "overpriced" };
+const VLABEL = { worth_a_look: "worth a look", maybe: "maybe", skip: "skip", pending: "not reviewed", over_cap: "over cap" };
+const PLABEL = { great_deal: "great deal", fair: "fair price", overpriced: "overpriced" };
+const ASC_KEYS = ["verdict", "price_verdict", "title", "weight_lb", "price", "switch_cost", "new_price"];
 let sortKey = "verdict", asc = true;
 const open = new Set();
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const money = v => v == null ? "" : "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
 const safeUrl = u => /^https:\/\//.test(u || "") ? u : null;
+const narrow = () => matchMedia("(max-width: 899px)").matches;
+
+// "ASUS - Zenbook S16 16" 3K OLED Touchscreen Laptop - AMD ..." -> "Zenbook S16"
+function shortName(r) {
+  const parts = (r.title || "").split(" - ");
+  let m = (parts.length > 1 ? parts[1] : parts[0]).replace(/^Copilot\+ PC\s*/i, "");
+  m = m.split(/\s(?=\d{1,2}(?:\.\d)?\s?(?:["”″]|-?inch|in\b))|\s(?:Laptop|Touch|Copilot|2-in-1|OLED|AI PC)\b|\s[-–]\s|,/i)[0].trim();
+  return (m || r.title || "").slice(0, 40);
+}
 
 // colour rules: how a value compares with the gram Book / with what the user cares about
 function tone(k, r) {
@@ -171,7 +226,7 @@ function tone(k, r) {
     case "discount": return v >= 40 ? "g1" : v >= 25 ? "g2" : "";
     case "two_in_one": return v ? "g2" : "";
     case "chip": return /Lunar|Panther/.test(v) ? "g1" : /high-power/.test(v) ? "b1" : /older|Arrow|unknown/.test(v) ? "w1" : "";
-    case "resolution": { const m = /(\d+)x(\d+)/.exec(v); return m && m[1] * m[2] > 1920 * 1200 * 1.3 ? "g2" : ""; }
+    case "resolution": { const m = /(\d+)x(\d+)/.exec(v); return m && m[1] * m[2] >= 2560 * 1600 ? "g1" : m && m[1] * m[2] > 1920 * 1200 * 1.3 ? "g2" : ""; }
     case "display_type": return /OLED/.test(v) ? "w1" : "";   // pretty, but costs battery
     case "gpu": return /RTX|GeForce|Radeon RX/.test(v) ? "b1" : "";
     case "switch_cost": return v <= 0 ? "g1" : v <= 250 ? "g2" : "";
@@ -183,13 +238,32 @@ function condCell(r, cond) {
   const td = el("td", "num");
   const p = r["cond_" + cond];
   if (p == null) return td;
+  td.append(condSpan(r, cond));
+  return td;
+}
+function condSpan(r, cond) {
+  const p = r["cond_" + cond];
   const avail = r.cond_avail ? r.cond_avail[cond] : undefined;
   const availPrices = ["excellent", "good", "fair"].filter(c => r["cond_" + c] != null && (!r.cond_avail || r.cond_avail[c] !== false)).map(c => r["cond_" + c]);
   const best = availPrices.length && p === Math.min(...availPrices) && avail !== false;
   const s = el("span", avail === false ? "cond-na" : best ? "cond-best" : "", money(p));
   if (avail === false) s.title = "not available";
-  td.append(s);
-  return td;
+  return s;
+}
+
+function statusChip(r) {
+  const s = r.gone ? ["gone", "st-gone", "no longer listed by Best Buy (sold or removed)"]
+    : r.obtainable ? ["buyable", "st-ok", "can be picked up or shipped to you now"]
+    : ["unavailable", "st-na", "listed, but no pickup or shipping available near you right now"];
+  const c = el("span", "chip " + s[1], s[0]); c.title = s[2]; return c;
+}
+const verdictChip = r => el("span", "chip " + ({ worth_a_look: "v-look" }[r.verdict] || "v-" + r.verdict), VLABEL[r.verdict] || r.verdict);
+const priceChip = r => r.price_verdict ? el("span", "chip p-" + r.price_verdict, PLABEL[r.price_verdict] || r.price_verdict) : null;
+function nameLink(r) {
+  const a = el("a", "", shortName(r)); a.title = r.title;
+  const u = safeUrl(r.url); if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; }
+  a.addEventListener("click", e => e.stopPropagation());
+  return a;
 }
 
 function cell(r, k, sticky) {
@@ -200,21 +274,13 @@ function cell(r, k, sticky) {
     case "title": {
       td.classList.add("name");
       if (r.brand) td.append(el("div", "brand", r.brand));
-      const a = el("a", "", r.title.replace(/^[^-]+ - /, ""));
-      const u = safeUrl(r.url); if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; }
-      a.addEventListener("click", e => e.stopPropagation());
-      td.append(a);
+      td.append(nameLink(r));
       if (r.is_new) td.append(el("span", "chip new", "NEW"));
       break;
     }
-    case "status": {
-      const s = r.gone ? ["gone", "st-gone", "no longer listed by Best Buy (sold or removed) in the last 24h"]
-        : r.obtainable ? ["buyable", "st-ok", "can be picked up or shipped to you now"]
-        : ["unavailable", "st-na", "listed, but no pickup or shipping available near you right now"];
-      const c = el("span", "chip " + s[1], s[0]); c.title = s[2]; td.append(c); break;
-    }
-    case "verdict": td.append(el("span", "chip " + ({ worth_a_look: "v-look" }[v] || "v-" + v), VLABEL[v] || v)); break;
-    case "price_verdict": if (v) td.append(el("span", "chip p-" + v, PLABEL[v] || v)); break;
+    case "status": td.append(statusChip(r)); break;
+    case "verdict": td.append(verdictChip(r)); break;
+    case "price_verdict": { const c = priceChip(r); if (c) td.append(c); break; }
     case "headline": td.className = "hl"; td.textContent = v || ""; break;
     case "price": case "new_price": td.textContent = money(v); break;
     case "switch_cost": td.textContent = v == null ? "" : (v < 0 ? "−" + money(-v) : "+" + money(v)); break;
@@ -245,15 +311,15 @@ function passes(r) {
     (!newOnly || r.is_new);
 }
 
-// Summary tiles are on/off shortcuts for filters: click to turn on, click again to turn off.
+// Summary tiles are on/off shortcuts for filters: tap to turn on, tap again to turn off.
 let newOnly = false;
 function tiles() {
   const live = D.rows.filter(r => !r.gone && r.obtainable);
   const vSel = (val) => ({ on: () => $("verdict").value === val, toggle: () => { $("verdict").value = $("verdict").value === val ? "" : val; } });
   const T = [
-    ["look", "Gemini on the laptop", "worth a look", live.filter(r => r.verdict === "worth_a_look").length, vSel("worth_a_look")],
-    ["", "Gemini on the laptop", "maybe or better", live.filter(r => VORD[r.verdict] <= 1).length, vSel("maybe+")],
-    ["", "Gemini on the price", "great price", live.filter(r => r.price_verdict === "great_deal").length,
+    ["look", "Gemini: laptop", "worth a look", live.filter(r => r.verdict === "worth_a_look").length, vSel("worth_a_look")],
+    ["", "Gemini: laptop", "maybe or better", live.filter(r => VORD[r.verdict] <= 1).length, vSel("maybe+")],
+    ["", "Gemini: price", "great price", live.filter(r => r.price_verdict === "great_deal").length,
       { on: () => $("pv").value === "great_deal", toggle: () => { $("pv").value = $("pv").value === "great_deal" ? "" : "great_deal"; } }],
     ["", "changes", "new in 24h", live.filter(r => r.is_new).length, { on: () => newOnly, toggle: () => { newOnly = !newOnly; } }],
     ["", "changes", "price drops", live.filter(r => (r.change || 0) < 0).length,
@@ -265,39 +331,74 @@ function tiles() {
   const box = $("tiles"); box.textContent = "";
   for (const [cls, group, label, n, f] of T) {
     const t = el("div", "tile " + cls + (f.on() ? " active" : ""));
-    t.title = f.on() ? "click again to turn this filter off" : "click to show only these";
+    t.title = f.on() ? "tap again to turn this filter off" : "tap to show only these";
     t.append(el("div", "g", group), el("div", "n", String(n)), el("div", "l", label));
     t.addEventListener("click", () => { f.toggle(); render(); }); box.append(t);
   }
 }
 
-function detail(r) {
-  const tr = el("tr", "detail"), td = el("td"); td.colSpan = COLS.length;
+function detailGrid(r) {
   const g = el("div", "dgrid");
   const a = el("div", "dbox"); a.append(el("h4", "", "Gemini on the laptop"), el("div", "", r.comment || "Not reviewed yet."));
   if (r.pros && r.pros.length) { const ul = el("ul", "pro"); r.pros.forEach(p => ul.append(el("li", "", p))); a.append(ul); }
   if (r.cons && r.cons.length) { const ul = el("ul", "con"); r.cons.forEach(p => ul.append(el("li", "", p))); a.append(ul); }
   const b = el("div", "dbox"); b.append(el("h4", "", "Gemini on the price"), el("div", "", r.price_comment || "—"));
-  const conds = ["excellent", "good", "fair"].filter(c => r["cond_" + c] != null)
-    .map(c => c + " " + money(r["cond_" + c]) + (r.cond_avail && r.cond_avail[c] === false ? " (not available)" : ""));
-  if (conds.length) b.append(el("div", "meta2", "Conditions: " + conds.join(" · ")));
   if (r.sources && r.sources.length) {
     const s = el("div", "src"); s.append(el("div", "meta2", r.web_checked ? "Reviews Gemini read:" : "Sources:"));
     r.sources.forEach((x, i) => { const u = safeUrl(x.url); if (!u) return; const l = el("a", "", x.title || "source " + (i + 1)); l.href = u; l.target = "_blank"; l.rel = "noopener"; s.append(l); });
     b.append(s);
   }
-  b.append(el("div", "meta2", "SKU " + r.sku + " · searches: " + (r.searches || []).join(", ") + (r.prev_price ? " · was " + money(r.prev_price) : "")));
-  g.append(a, b); td.append(g); tr.append(td); return tr;
+  b.append(el("div", "meta2", r.title));
+  b.append(el("div", "meta2", "SKU " + r.sku + " · CPU " + (r.cpu || "?") + " · " + (r.availability || "") +
+    " · searches: " + (r.searches || []).join(", ") + (r.prev_price ? " · was " + money(r.prev_price) : "") +
+    " · first seen " + (r.first_seen || "").slice(5, 16).replace("T", " ")));
+  g.append(a, b); return g;
 }
 
-function render() {
-  const head = $("head"); head.textContent = "";
-  for (const [k, label, , sticky] of COLS) {
-    const th = el("th", [k === sortKey ? "sorted" + (asc ? " asc" : "") : "", sticky ? "sticky" : ""].join(" ").trim(), label);
-    th.addEventListener("click", () => { if (sortKey === k) asc = !asc; else { sortKey = k; asc = ["verdict", "price_verdict", "title", "weight_lb", "price", "switch_cost", "new_price"].includes(k) || k.startsWith("cond_"); } render(); });
-    head.append(th);
+function card(r) {
+  const c = el("div", "card rv-" + r.verdict + (r.obtainable ? "" : " na") + (r.gone ? " gone" : ""));
+  const top = el("div", "c-top"), nm = el("div", "c-name");
+  if (r.brand) nm.append(el("div", "brand", r.brand));
+  nm.append(nameLink(r)); if (r.is_new) nm.append(el("span", "chip new", "NEW"));
+  const pr = el("div", "c-price");
+  pr.append(el("div", "big", money(r.price)));
+  const sm = [];
+  if (r.new_price) sm.push("new " + money(r.new_price) + (r.discount ? " · −" + r.discount + "%" : ""));
+  pr.append(el("div", "small", sm.join("")));
+  if (r.change) pr.append(el("div", "small " + (r.change < 0 ? "down" : "up"), (r.change < 0 ? "▼ " : "▲ ") + money(Math.abs(r.change))));
+  top.append(nm, pr);
+  const vd = el("div", "c-verdict"); vd.append(verdictChip(r)); const pc = priceChip(r); if (pc) vd.append(pc); vd.append(statusChip(r));
+  if (r.switch_cost != null) { const s = el("span", "chip " + (tone("switch_cost", r) || "v-skip"), "switch " + (r.switch_cost < 0 ? "−" + money(-r.switch_cost) : "+" + money(r.switch_cost))); s.title = "extra money if you buy this and return the gram"; vd.append(s); }
+  c.append(top, vd);
+  if (r.headline) c.append(el("div", "c-hl", r.headline));
+  const specs = el("div", "c-specs");
+  const add = (k, text) => { if (text) specs.append(el("span", "spec " + tone(k, r), text)); };
+  add("ram_gb", r.ram_gb != null ? r.ram_gb + " GB" + (r.upgradeable ? " +slot" : "") : "");
+  if (r.upgradeable) specs.lastChild && specs.lastChild.classList.add("g1");
+  add("refresh_hz", r.refresh_hz ? r.refresh_hz + " Hz" : "");
+  add("resolution", r.resolution);
+  add("display_type", r.display_type && /OLED/.test(r.display_type) ? "OLED" : "");
+  add("screen_in", r.screen_in ? r.screen_in + '"' : "");
+  add("weight_lb", r.weight_lb ? r.weight_lb + " lb" : "");
+  add("battery_h", r.battery_h ? r.battery_h + " h" : "");
+  add("chip", r.chip);
+  add("two_in_one", r.two_in_one ? "2-in-1" : "");
+  add("gpu", r.gpu && /RTX|GeForce|Radeon RX/.test(r.gpu) ? r.gpu : "");
+  c.append(specs);
+  const conds = ["excellent", "good", "fair"].filter(k => r["cond_" + k] != null);
+  if (conds.length) {
+    const cc = el("div", "c-cond");
+    conds.forEach(k => { const s = el("span"); s.append(k + " ", condSpan(r, k)); cc.append(s); });
+    c.append(cc);
   }
-  const rows = D.rows.filter(passes).sort((a, b) => {
+  if (open.has(r.sku)) { const d = el("div", "c-detail"); d.append(detailGrid(r)); c.append(d); c.append(el("div", "c-more", "▴ less")); }
+  else c.append(el("div", "c-more", "▾ Gemini's notes"));
+  c.addEventListener("click", () => { open.has(r.sku) ? open.delete(r.sku) : open.add(r.sku); render(); });
+  return c;
+}
+
+function sorted(rows) {
+  return rows.sort((a, b) => {
     let x = a[sortKey], y = b[sortKey];
     if (sortKey === "verdict") { x = VORD[x] ?? 9; y = VORD[y] ?? 9; if (x === y) return (PORD[a.price_verdict] ?? 9) - (PORD[b.price_verdict] ?? 9) || (a.price || 0) - (b.price || 0); }
     if (sortKey === "price_verdict") { x = PORD[x] ?? 9; y = PORD[y] ?? 9; }
@@ -306,25 +407,50 @@ function render() {
     const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
     return asc ? c : -c;
   });
+}
+
+function setSort(k, toggle) {
+  if (toggle && sortKey === k) asc = !asc; else { sortKey = k; asc = ASC_KEYS.includes(k) || k.startsWith("cond_"); }
+  const opt = [...$("sort").options].some(o => o.value === k); $("sort").value = opt ? k : "";
+}
+
+function render() {
+  const rows = sorted(D.rows.filter(passes));
+  $("count").textContent = rows.length + " of " + D.rows.length + " laptops";
+  tiles();
+  if (narrow()) {
+    const box = $("cards"); box.textContent = "";
+    for (const r of rows) box.append(card(r));
+    if (!rows.length) box.append(el("div", "c-hl", "Nothing matches these filters."));
+    return;
+  }
+  const head = $("head"); head.textContent = "";
+  for (const [k, label, , sticky] of COLS) {
+    const th = el("th", [k === sortKey ? "sorted" + (asc ? " asc" : "") : "", sticky ? "sticky" : ""].join(" ").trim(), label);
+    th.addEventListener("click", () => { setSort(k, true); render(); });
+    head.append(th);
+  }
   const body = $("body"); body.textContent = "";
   for (const r of rows) {
     const tr = el("tr", "row rv-" + r.verdict + (r.obtainable ? "" : " na") + (r.gone ? " gone" : ""));
     COLS.forEach(([k, , , sticky]) => tr.append(cell(r, k, sticky)));
     tr.addEventListener("click", () => { open.has(r.sku) ? open.delete(r.sku) : open.add(r.sku); render(); });
     body.append(tr);
-    if (open.has(r.sku)) body.append(detail(r));
+    if (open.has(r.sku)) { const d = el("tr", "detail"), td = el("td"); td.colSpan = COLS.length; td.append(detailGrid(r)); d.append(td); body.append(d); }
   }
-  $("count").textContent = rows.length + " of " + D.rows.length + " laptops";
-  tiles();
 }
 
-$("meta").textContent = "Updated " + (D.generated || "?") + " · checked hourly · Gemini reviews each laptop with a web search";
-for (const t of ["Ryzen AI 7 445", "16 GB soldered", "3.96 lb", "26 h (claim)", "60 Hz", "1920×1200", "paid $390 · refund $413"]) $("base").append(el("span", "", t));
-document.querySelectorAll(".filters input, .filters select").forEach(e => e.addEventListener("input", render));
+$("meta").textContent = "Updated " + (D.generated || "?") + " · full check every 30 min, gram & 32GB every 5 min · Gemini reviews each laptop with a web search";
+for (const t of ["Ryzen AI 7 445", "16 GB soldered", "1920×1200 · 60 Hz", "3.96 lb", "26 h (claim)", "refund $413"]) $("base").append(el("span", "", t));
+document.querySelectorAll(".fbody input, .fbody select").forEach(e => e.addEventListener("input", render));
+$("sort").addEventListener("change", () => { if ($("sort").value) { setSort($("sort").value, false); render(); } });
 $("reset").addEventListener("click", () => {
-  document.querySelectorAll(".filters input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "gone"; else i.value = ""; });
-  document.querySelectorAll(".filters select").forEach(s => s.selectedIndex = 0); newOnly = false; sortKey = "verdict"; asc = true; render();
+  document.querySelectorAll(".fbody input").forEach(i => { if (i.type === "checkbox") i.checked = i.id === "gone"; else i.value = ""; });
+  document.querySelectorAll(".fbody select").forEach(s => s.selectedIndex = 0); newOnly = false; setSort("verdict", false); render();
 });
+if (narrow()) $("fbox").open = false;   // phone: filters folded away until tapped
+let wasNarrow = narrow();
+addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); render(); } });
 render();
 </script>
 </body>
